@@ -15,9 +15,20 @@ const app = express();
 connectDB();
 
 // Middleware
+const allowedOrigins = [
+  "https://ai-resume-analyzer-mauve-phi.vercel.app",
+];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.log("Blocked CORS origin:", origin);
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
